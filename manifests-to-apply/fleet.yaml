@@ -1,8 +1,6 @@
 # fleet.yaml
 defaultNamespace: external-secrets
 
-namespace: external-secrets
-
 namespaceLabels:
   okbtsp.corp/department: OIT
   okbtsp.corp/owner: baranav
@@ -38,4 +36,16 @@ targetCustomizations:
     helm:
       values:
         global:
-          emptyvalue: value
+          tolerations:
+            - key: "node-role.kubernetes.io/infra"
+              operator: "Equal"
+              value: ""
+              effect: "NoSchedule"
+          affinity:
+            nodeAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                  - matchExpressions:
+                      - key: node-role.kubernetes.io/infra
+                        operator: In
+                        values: [""]
