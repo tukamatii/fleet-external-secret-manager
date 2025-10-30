@@ -18,6 +18,12 @@ targetCustomizations:
     helm:
       values:
         installCRDs: true
+        bitwarden-sdk-server:
+          enabled: true
+    image:
+      repository: quay.io/sourcemation/external-secrets
+      tag: "v0.20.3"
+    nameOverride: "external-secrets"
 
   # === DEV ===
   - name: management
@@ -35,6 +41,7 @@ targetCustomizations:
         okbtsp.corp/template: talos-vmware
     helm:
       values:
+        replicaCount: 3
         global:
           tolerations:
             - key: "node-role.kubernetes.io/infra"
