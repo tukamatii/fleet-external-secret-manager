@@ -8,4 +8,4 @@
 
 gl-secret-detection-report.json
 
-manifests/secrets/*
+*.sec

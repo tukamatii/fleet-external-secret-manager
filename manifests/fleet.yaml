@@ -19,6 +19,9 @@ helm:
       tag: "v0.20.3"
     nameOverride: "external-secrets"
 
+kustomize:
+  dir: overlays/common
+
 # Кастомизация под кластеры
 targetCustomizations:
   # === MANAGEMENT ===
@@ -52,6 +55,3 @@ targetCustomizations:
                       - key: node-role.kubernetes.io/infra
                         operator: In
                         values: [""]
-#
-# kustomize:
-#   dir: overlays/disable-drift

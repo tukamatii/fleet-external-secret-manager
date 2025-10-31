@@ -1,3 +1,4 @@
+---
 apiVersion: apps/v1
 kind: Secret
 metadata:
@@ -5,3 +6,6 @@ metadata:
   namespace: external-secrets
   annotations:
     objectset.rio.cattle.io/disable-drift-detection: "true"
+
+---
+
