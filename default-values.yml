@@ -170,9 +170,10 @@ extraInitContainers: []
 extraContainers: []
 
 # -- Annotations to add to Deployment
-deploymentAnnotations: {}
+deploymentAnnotations:
+  {}
 
- # -- Set deployment strategy
+  # -- Set deployment strategy
 strategy: {}
 
 # -- Annotations to add to Pod
@@ -196,7 +197,8 @@ securityContext:
   seccompProfile:
     type: RuntimeDefault
 
-resources: {}
+resources:
+  {}
   # requests:
   #   cpu: 10m
   #   memory: 32Mi
@@ -218,7 +220,7 @@ serviceMonitor:
   # - failIfMissing
   # - alwaysRender
   # @schema
-  renderMode: skipIfMissing   # @schema enum: [skipIfMissing, failIfMissing, alwaysRender]
+  renderMode: skipIfMissing # @schema enum: [skipIfMissing, failIfMissing, alwaysRender]
 
   # -- namespace where you want to install ServiceMonitors
   namespace: ""
@@ -254,7 +256,6 @@ serviceMonitor:
   #   action: replace
 
 metrics:
-
   listen:
     port: 8080
     secure:
@@ -334,7 +335,7 @@ priorityClassName: ""
 # -- Pod disruption budget - for more details see https://kubernetes.io/docs/concepts/workloads/pods/disruptions/
 podDisruptionBudget:
   enabled: false
-  minAvailable: 1    # @schema type:[integer, string]
+  minAvailable: 1 # @schema type:[integer, string]
   nameOverride: ""
   # maxUnavailable: "50%"
 
@@ -433,7 +434,8 @@ webhook:
   affinity: {}
 
   # -- Set deployment strategy
-  strategy: {}
+  strategy:
+    {}
 
     # -- Pod priority class name.
   priorityClassName: ""
@@ -441,12 +443,11 @@ webhook:
   # -- Pod disruption budget - for more details see https://kubernetes.io/docs/concepts/workloads/pods/disruptions/
   podDisruptionBudget:
     enabled: false
-    minAvailable: 1    # @schema type:[integer, string]
+    minAvailable: 1 # @schema type:[integer, string]
     nameOverride: ""
     # maxUnavailable: "50%"
 
   metrics:
-
     listen:
       port: 8080
 
@@ -460,34 +461,39 @@ webhook:
       # -- Additional service annotations
       annotations: {}
 
-
   readinessProbe:
     # -- Address for readiness probe
     address: ""
     # -- ReadinessProbe port for kubelet
     port: 8081
 
-
     ## -- Extra environment variables to add to container.
-  extraEnv: []
+  extraEnv:
+    []
 
     ## -- Map of extra arguments to pass to container.
-  extraArgs: {}
+  extraArgs:
+    {}
 
     ## -- Extra init containers to add to the pod.
-  extraInitContainers: []
+  extraInitContainers:
+    []
 
     ## -- Extra volumes to pass to pod.
-  extraVolumes: []
+  extraVolumes:
+    []
 
     ## -- Extra volumes to mount to the container.
-  extraVolumeMounts: []
+  extraVolumeMounts:
+    []
 
     # -- Annotations to add to Secret
-  secretAnnotations: {}
+  secretAnnotations:
+    {}
 
     # -- Annotations to add to Deployment
-  deploymentAnnotations: {}
+  deploymentAnnotations:
+    {}
 
     # -- Annotations to add to Pod
   podAnnotations: {}
@@ -495,7 +501,8 @@ webhook:
   podLabels: {}
 
   podSecurityContext:
-    enabled: true
+    enabled:
+      true
       # fsGroup: 2000
 
   securityContext:
@@ -510,10 +517,11 @@ webhook:
     seccompProfile:
       type: RuntimeDefault
 
-  resources: {}
-      # requests:
-      #   cpu: 10m
-      #   memory: 32Mi
+  resources:
+    {}
+    # requests:
+    #   cpu: 10m
+    #   memory: 32Mi
 
   # -- Manage the service through which the webhook is reached.
   service:
@@ -548,7 +556,7 @@ certController:
     flavour: ""
   imagePullSecrets: []
   rbac:
-  # -- Specifies whether role and rolebinding resources should be created.
+    # -- Specifies whether role and rolebinding resources should be created.
     create: true
   serviceAccount:
     # -- Specifies whether a service account should be created.
@@ -574,7 +582,8 @@ certController:
   strategy: {}
 
   # -- Run the certController on the host network
-  hostNetwork: false
+  hostNetwork:
+    false
 
     # -- Pod priority class name.
   priorityClassName: ""
@@ -582,12 +591,11 @@ certController:
   # -- Pod disruption budget - for more details see https://kubernetes.io/docs/concepts/workloads/pods/disruptions/
   podDisruptionBudget:
     enabled: false
-    minAvailable: 1    # @schema type:[integer, string]
+    minAvailable: 1 # @schema type:[integer, string]
     nameOverride: ""
     # maxUnavailable: "50%"
 
   metrics:
-
     listen:
       port: 8080
 
@@ -616,22 +624,28 @@ certController:
     port: ""
 
     ## -- Extra environment variables to add to container.
-  extraEnv: []
+  extraEnv:
+    []
 
     ## -- Map of extra arguments to pass to container.
-  extraArgs: {}
+  extraArgs:
+    {}
 
     ## -- Extra init containers to add to the pod.
-  extraInitContainers: []
+  extraInitContainers:
+    []
 
     ## -- Extra volumes to pass to pod.
-  extraVolumes: []
+  extraVolumes:
+    []
 
     ## -- Extra volumes to mount to the container.
-  extraVolumeMounts: []
+  extraVolumeMounts:
+    []
 
     # -- Annotations to add to Deployment
-  deploymentAnnotations: {}
+  deploymentAnnotations:
+    {}
 
     # -- Annotations to add to Pod
   podAnnotations: {}
@@ -639,7 +653,8 @@ certController:
   podLabels: {}
 
   podSecurityContext:
-    enabled: true
+    enabled:
+      true
       # fsGroup: 2000
 
   securityContext:
@@ -654,10 +669,11 @@ certController:
     seccompProfile:
       type: RuntimeDefault
 
-  resources: {}
-      # requests:
-      #   cpu: 10m
-      #   memory: 32Mi
+  resources:
+    {}
+    # requests:
+    #   cpu: 10m
+    #   memory: 32Mi
 
 # -- Specifies `dnsPolicy` to deployment
 dnsPolicy: ClusterFirst
