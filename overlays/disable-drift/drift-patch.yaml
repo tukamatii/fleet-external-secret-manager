@@ -1,7 +1,7 @@
 apiVersion: apps/v1
 kind: Secret
 metadata:
-  name: cert-manager
+  name: bitwarden-tls-certs
   namespace: external-secrets
   annotations:
     objectset.rio.cattle.io/disable-drift-detection: "true"

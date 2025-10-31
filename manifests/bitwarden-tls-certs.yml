@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: bitwarden-tls-certs
+  namespace: external-secrets
+type: kubernetes.io/tls
+data:
+  ca.crt: Q0hBTkdNRQo=
+  tls.crt: Q0hBTkdNRQo==
+  tls.key: Q0hBTkdNRQo=
