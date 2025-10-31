@@ -52,3 +52,6 @@ targetCustomizations:
                       - key: node-role.kubernetes.io/infra
                         operator: In
                         values: [""]
+#
+# kustomize:
+#   dir: overlays/disable-drift

@@ -1,0 +1,7 @@
+apiVersion: apps/v1
+kind: Secret
+metadata:
+  name: cert-manager
+  namespace: external-secrets
+  annotations:
+    objectset.rio.cattle.io/disable-drift-detection: "true"
