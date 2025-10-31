@@ -5,4 +5,4 @@ patchesStrategicMerge:
   - drift-patch.yaml
 
 resources:
-  - additional-manifest1.yaml
+  - bitwarden-tls-certs.yml
