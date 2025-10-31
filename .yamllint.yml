@@ -14,6 +14,8 @@ rules:
     type: unix
   line-length:
     max: 500
+    allow-non-breakable-words: true
+    allow-non-breakable-inline-mappings: true
   comments:
     min-spaces-from-content: 1 # Used to follow prettier standard: https://github.com/prettier/prettier/pull/10926
   truthy:
