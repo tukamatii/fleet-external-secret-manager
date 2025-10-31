@@ -14,6 +14,7 @@ spec:
   clientSecretName: auth-57vqc
   correctDrift:
     enabled: true
+    force: true
   forceSyncGeneration: 2
   paths:
     - manifests

@@ -56,12 +56,12 @@ targetCustomizations:
                       - key: node-role.kubernetes.io/infra
                         operator: In
                         values: [""]
-
-diff:
-  comparePatches:
-    - apiVersion: v1
-      kind: Secret
-      name: bitwarden-tls-certs
-      namespace: external-secrets
-      operations:
-        - { "op": "remove", "path": "/data" }
+#
+# diff:
+#   comparePatches:
+#     - apiVersion: v1
+#       kind: Secret
+#       name: bitwarden-tls-certs
+#       namespace: external-secrets
+#       operations:
+#         - { "op": "remove", "path": "/data" }
