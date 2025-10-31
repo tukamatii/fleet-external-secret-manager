@@ -10,22 +10,18 @@ helm:
   chart: external-secrets
   repo: https://charts.external-secrets.io
   version: "v0.20.4"
-
-# Кастомизация под кластеры
-targetCustomizations:
-  - name: all
-    clusterSelector: {}
-    helm:
-      values:
-        installCRDs: true
-        bitwarden-sdk-server:
-          enabled: true
+  values:
+    installCRDs: true
+    bitwarden-sdk-server:
+      enabled: true
     image:
       repository: quay.io/sourcemation/external-secrets
       tag: "v0.20.3"
     nameOverride: "external-secrets"
 
-  # === DEV ===
+# Кастомизация под кластеры
+targetCustomizations:
+  # === MANAGEMENT ===
   - name: management
     clusterSelector:
       matchLabels:
