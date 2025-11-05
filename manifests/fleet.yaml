@@ -11,14 +11,14 @@ name: external-secrets
 helm:
   chart: external-secrets
   repo: https://charts.external-secrets.io
-  version: "0.3.14"
+  version: "0.20.4"
   values:
     installCRDs: true
     bitwarden-sdk-server:
       enabled: true
-    # image:
-    #   repository: quay.io/sourcemation/external-secrets
-    #   tag: "v0.20.3"
+    image:
+      repository: quay.io/sourcemation/external-secrets
+      tag: "v0.20.3"
 
 kustomize:
   dir: overlays/common
