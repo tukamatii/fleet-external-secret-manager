@@ -13,12 +13,14 @@ helm:
   repo: https://charts.external-secrets.io
   version: "0.20.4"
   values:
-    # installCRDs: true
+    installCRDs: true
     bitwarden-sdk-server:
       enabled: true
     image:
       repository: quay.io/sourcemation/external-secrets
       tag: "v0.20.3"
+  takeOwnership: true
+  force: true
 
 kustomize:
   dir: overlays/common
