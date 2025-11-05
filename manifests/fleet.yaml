@@ -11,7 +11,7 @@ name: external-secrets
 helm:
   chart: external-secrets
   repo: https://charts.external-secrets.io
-  version: "0.3.14"
+  version: "v0.20.4"
   values:
     installCRDs: true
     bitwarden-sdk-server:
