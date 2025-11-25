@@ -1,115 +1,234 @@
-# Шаблон Репозитория Проекта
+# External Secrets Operator with Bitwarden Integration
 
------
+- [External Secrets Operator with Bitwarden Integration](#external-secrets-operator-with-bitwarden-integration)
+  - [Зачем нужен этот компонент](#зачем-нужен-этот-компонент)
+  - [Архитектура](#архитектура)
+  - [Особенности реализации](#особенности-реализации)
+    - [1. Multi-кластерное развертывание через Fleet](#1-multi-кластерное-развертывание-через-fleet)
+    - [2. Отказоустойчивость для production](#2-отказоустойчивость-для-production)
+    - [3. Безопасное подключение к Bitwarden](#3-безопасное-подключение-к-bitwarden)
+    - [4. Генерация TLS-сертификатов для SDK](#4-генерация-tls-сертификатов-для-sdk)
+  - [Процесс развертывания](#процесс-развертывания)
+  - [Использование в приложениях](#использование-в-приложениях)
+    - [1. Создание ExternalSecret](#1-создание-externalsecret)
+    - [2. Использование в Deployment](#2-использование-в-deployment)
+  - [Безопасность](#безопасность)
+  - [Troubleshooting](#troubleshooting)
+  - [Production-рекомендации](#production-рекомендации)
 
-## Описание
+## Зачем нужен этот компонент
 
-Этот репозиторий служит **шаблоном** для быстрого старта новых проектов. Он содержит набор **типовых файлов и конфигураций**, которые являются неотъемлемой частью большинства современных репозиториев, обеспечивая согласованность, безопасность и эффективность с самого начала.
+External Secrets Operator (ESO) решает критическую проблему безопасности в Kubernetes-инфраструктуре — **безопасное управление секретами**. Вместо хранения секретов непосредственно в кластере, ESO:
 
-Включенные типовые файлы:
+- 🔐 Загружает секреты из внешних систем управления (Bitwarden, Vault, AWS Secrets Manager и др.) по требованию
+- 🔄 Автоматически обновляет Kubernetes Secrets при изменении источника
+- 👥 Обеспечивает RBAC-контроль доступа к секретам на уровне неймспейсов
+- 🚫 Исключает попадание секретов в Git-репозитории и CI/CD логи
 
-  * `.gitignore`: Стандартный файл для игнорирования ненужных файлов и папок в Git.
-  * `.gitlab-ci.yml`: Базовый шаблон для настройки непрерывной интеграции и доставки (CI/CD) в GitLab.
-  * `.gitleaks.toml`: Конфигурация для Gitleaks, инструмента для обнаружения секретов в коде.
-  * `CONTRIBUTING.md`: Руководство для участников, описывающее процесс внесения изменений в проект.
-  * `LICENSE`: Файл лицензии, определяющий условия использования и распространения кода.
+**Bitwarden Secrets Manager** выбран как enterprise-grade решение с:
 
-Использование этого шаблона поможет вам:
+- Отличной стоимостью владения
+- Гибкими RBAC-настройками
+- API для программного доступа
+- Нативной поддержкой в External Secrets Operator
 
-  * **Ускорить инициализацию проекта**: Не тратьте время на создание базовых файлов с нуля.
-  * **Обеспечить стандартизацию**: Поддерживайте единые правила и практики во всех ваших проектах.
-  * **Улучшить безопасность**: Включите проверку на утечки секретов с самого начала.
-  * **Упростить вклад**: Предоставьте четкие инструкции для будущих участников.
+## Архитектура
 
------
+```mermaid
+graph LR
+    Bitwarden[Bitwarden Secrets Manager] -->|API calls| ESO
+    ESO[External Secrets Operator] -->|Creates| KubernetesSecrets[Kubernetes Secrets]
+    DevOps[DevOps Engineer] -->|Defines| ExternalSecrets[ExternalSecret CRs]
+    Applications -->|Consumes| KubernetesSecrets
+    K8s[Kubernetes Cluster] -->|GitOps| RancherFleet[Rancher Fleet]
+    RancherFleet -->|Deploys| ESO
+```
 
-## Как Использовать Этот Шаблон
+## Особенности реализации
 
-Есть несколько способов использовать этот репозиторий в качестве шаблона для вашего нового проекта:
+### 1. Multi-кластерное развертывание через Fleet
 
-### 1\. Использование функции "Use template" в GitLab
+```yaml
+targets:
+  - name: management
+    clusterSelector:
+      matchLabels:
+        okbtsp.corp/template: rancher-k3s
+  - name: prod
+    clusterSelector:
+      matchLabels:
+        okbtsp.corp/template: talos-vmware
+```
 
-Это **рекомендуемый** способ, так как он создает новый репозиторий на основе этого шаблона, сохраняя его чистым и готовым к работе.
+### 2. Отказоустойчивость для production
 
-1.  Перейдите на страницу этого репозитория в GitLab.
-2.  Нажмите кнопку **"Use template"** (Использовать шаблон).
-3.  Следуйте инструкциям GitLab для создания нового проекта на основе этого шаблона.
+```yaml
+replicaCount: 3
+global:
+  tolerations:
+    - key: "node-role.kubernetes.io/infra"
+      operator: "Equal"
+      value: ""
+      effect: "NoSchedule"
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: node-role.kubernetes.io/infra
+                operator: In
+                values: [""]
+```
 
-### 2\. Клонирование и очистка истории Git
+### 3. Безопасное подключение к Bitwarden
 
-Если вы предпочитаете ручной подход или ваша платформа не поддерживает функцию шаблонов:
+Для работы Bitwarden-провайдера требуется:
 
-1.  Клонируйте этот репозиторий:
-    ```bash
-    git clone https://gitlab.okbtsp.corp/oit/template.git my-new-project
-    ```
-2.  Перейдите в новую папку проекта:
-    ```bash
-    cd my-new-project
-    ```
-3.  Удалите существующую историю Git:
-    ```bash
-    rm -rf .git
-    ```
-4.  Инициализируйте новый репозиторий Git:
-    ```bash
-    git init
-    ```
-5.  Добавьте и закоммитьте файлы:
-    ```bash
-    git add .
-    git commit -m "Initial commit from template"
-    ```
-6.  Свяжите новый локальный репозиторий с вашим удаленным репозиторием (создайте его в GitLab, если еще не сделали):
-    ```bash
-    git remote add origin <URL_вашего_нового_репозитория>
-    git push -u origin master
-    ```
+- **CA Bundle** для доверия корпоративному PKI
+- **Custom SDK server** с TLS-шифрованием
+- **Access token** в Kubernetes Secret
 
------
+```yaml
+apiVersion: external-secrets.io/v1
+kind: ClusterSecretStore
+metadata:
+  name: bitwarden-secretsmanager
+spec:
+  provider:
+    bitwardensecretsmanager:
+      apiURL: https://b7n.okbtsp.com/api
+      identityURL: https://b7n.okbtsp.com/identity
+      auth:
+        secretRef:
+          credentials:
+            key: token
+            name: bitwarden-access-token
+            namespace: external-secrets
+      bitwardenServerSDKURL: https://bitwarden-sdk-server.external-secrets.svc.cluster.local:9998
+      caBundle: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0t...
+      organizationID: c00fb507-09bc-419a-8c59-b18d00cca450
+      projectID: 770c0288-c6ec-4d67-8c5d-b386008dbd8b
+```
 
-## Включенные Файлы и Их Назначение
+### 4. Генерация TLS-сертификатов для SDK
 
-### `.gitignore`
+Скрипт `generate-bitwarden-tls-secret-yaml.sh` автоматически создает self-signed сертификаты для внутреннего SDK-сервера:
 
-Этот файл указывает Git, какие файлы и папки следует игнорировать и не включать в систему контроля версий. Он содержит типовые записи для операционных систем, сред разработки, временных файлов и зависимостей.
+```bash
+./generate-bitwarden-tls-secret-yaml.sh external-secrets bitwarden-tls-certs bitwarden-sdk-server.external-secrets.svc.cluster.local
+```
 
-  * **Настройте его**: Обязательно добавьте специфичные для вашего проекта записи (например, папки с логами, файлы конфигурации с чувствительными данными).
+## Процесс развертывания
 
-### `.gitlab-ci.yml`
+1. **Добавление CRD** (выполняется один раз):
 
-Основной файл конфигурации для GitLab CI/CD. Он определяет пайплайны, этапы, задания и зависимости для автоматизации процессов сборки, тестирования и развертывания.
+   ```bash
+   kubectl apply -f "https://raw.githubusercontent.com/external-secrets/external-secrets/master/deploy/crds/bundle.yaml" --server-side
+   ```
 
-  * **Настройте его**: Этот шаблон предоставляет базовую структуру. Вам потребуется адаптировать его под нужды вашего проекта, добавив специфические шаги для компиляции, выполнения тестов, линтинга и деплоя.
+2. **Создание Fleet GitRepo**:
 
-### `.gitleaks.toml`
+   ```bash
+   kubectl apply -f gitrepo-dev.yaml  # для dev-среды
+   kubectl apply -f gitrepo-master.yaml  # для prod-среды
+   ```
 
-Конфигурационный файл для [Gitleaks](https://github.com/gitleaks/gitleaks), инструмента, который помогает предотвратить утечку конфиденциальных данных (паролей, ключей API и т.д.) в ваш репозиторий. Он содержит правила для обнаружения распространенных типов секретов.
+3. **Добавление Bitwarden access token**:
+   ```yaml
+   apiVersion: v1
+   kind: Secret
+   metadata:
+     name: bitwarden-access-token
+     namespace: external-secrets
+   type: Opaque
+   data:
+     token: <base64-encoded-access-token>
+   ```
 
-  * **Настройте его**: Вы можете добавить пользовательские правила или исключения, если у вас есть специфические требования к обнаружению секретов. Рекомендуется интегрировать Gitleaks в ваш CI/CD пайплайн.
+## Использование в приложениях
 
-### `CONTRIBUTING.md`
+### 1. Создание ExternalSecret
 
-Этот файл предоставляет руководство для всех, кто хочет внести свой вклад в ваш проект. Он описывает процесс создания Issues, Merge Requests, стандарты кода, правила именования веток и коммитов, а также ожидания по тестированию.
+```yaml
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: database-credentials
+  namespace: my-app
+spec:
+  secretStoreRef:
+    name: bitwarden-secretsmanager
+    kind: ClusterSecretStore
+  target:
+    name: db-creds # Имя создаваемого Kubernetes Secret
+    creationPolicy: Owner
+  data:
+    - secretKey: username
+      remoteRef:
+        key: "prod/database"
+    - secretKey: password
+      remoteRef:
+        key: "prod/database"
+```
 
-  * **Настройте его**: Отредактируйте этот файл, чтобы он соответствовал вашим конкретным процессам и стандартам разработки.
+### 2. Использование в Deployment
 
-### `LICENSE`
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-app
+spec:
+  template:
+    spec:
+      containers:
+        - name: app
+          env:
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: db-creds
+                  key: username
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db-creds
+                  key: password
+```
 
-Файл лицензии определяет, как другие могут использовать, распространять и изменять ваш код. В этом шаблоне может быть включена популярная лицензия, например, MIT.
+## Безопасность
 
-  * **Выберите свою лицензию**: Убедитесь, что выбранная лицензия соответствует вашим намерениям. Если вам нужна другая лицензия, замените содержимое этого файла на текст выбранной вами лицензии (например, Apache 2.0, GPLv3 и т.д.).
+- **Сетевая изоляция**: Bitwarden SDK-server доступен только внутри кластера
+- **Ротация секретов**: Автоматическая обновление Kubernetes Secrets при изменении в Bitwarden
+- **Минимальные привилегии**: ServiceAccount для ESO имеет права только на управление Secret'ами
+- **Шифрование в транзите**: Все соединения с Bitwarden защищены TLS
+- **Шифрование на диске**: Рекомендуется включить encryption-at-rest для Kubernetes Secrets
 
------
+## Troubleshooting
 
-## Поддержка и Вклад
+```bash
+# Проверка состояния ExternalSecret
+kubectl get externalsecret -n external-secrets bitwarden-test-es -o yaml
 
-Если у вас есть предложения по улучшению этого шаблона или вы хотите добавить новые типовые файлы, пожалуйста, создайте Issue или Merge Request. Мы всегда рады вкладу сообщества\!
+# Просмотр логов оператора
+kubectl logs -l app.kubernetes.io/name=external-secrets -n external-secrets
 
------
+# Проверка синхронизации секретов
+kubectl describe clustersecretstore bitwarden-secretsmanager
 
-## Лицензия
+# Тестовая загрузка секрета
+kubectl get secret bitwarden-test-sec -n external-secrets -o jsonpath='{.data}' | jq
+```
 
-Этот шаблон репозитория распространяется под лицензией [MIT License](https://www.google.com/search?q=LICENSE).
+## Production-рекомендации
 
------
+1. **Отдельные проекты Bitwarden** для разных сред (dev/stage/prod)
+2. **Регулярная ротация access token** с использованием Kubernetes Secrets rotation
+3. **Мониторинг**:
+   - Отслеживание ошибок синхронизации
+   - Алерты при превышении лимитов API запросов
+   - Логирование всех операций с секретами
+4. **Резервное копирование** критичных секретов в оффлайн-хранилище
+5. **GitOps-подход** для управления ExternalSecret ресурсами (никаких kubectl apply в production)
+
+> **Важно:** Для production-сред обязательно замените self-signed сертификаты в `bitwarden-tls-certs` на сертификаты от корпоративного CA. Self-signed сертификаты используются только для тестирования и разработки.
